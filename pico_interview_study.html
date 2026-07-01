@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pico 项目面试学习页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #18202a;
+      --muted: #637083;
+      --line: #d9dee7;
+      --accent: #176b87;
+      --accent-2: #0f766e;
+      --warn: #a15c00;
+      --code: #eef3f6;
+      --shadow: 0 8px 26px rgba(21, 34, 50, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+
+    header {
+      background: #12333f;
+      color: #fff;
+      padding: 32px 24px;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 800px;
+      margin: 0;
+      color: #d9e8ed;
+      font-size: 17px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .badge {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 13px;
+      color: #eef8fb;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    main {
+      padding: 24px;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(246, 247, 249, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      margin: -24px -24px 24px;
+      padding: 10px 24px;
+    }
+
+    nav .wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    nav a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section {
+      margin: 0 0 26px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .metric {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .path {
+      display: inline-block;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      background: var(--code);
+      border: 1px solid #d6e1e8;
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: #16303a;
+      word-break: break-all;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 14px 14px 46px;
+      min-height: 110px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 14px;
+      top: 15px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3f6;
+      font-size: 14px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    details {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    details + details {
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .answer {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button.active,
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #edf8fb;
+    }
+
+    .qa-group {
+      display: none;
+    }
+
+    .qa-group.active {
+      display: block;
+    }
+
+    .checklist label {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .checklist label:last-child {
+      border-bottom: 0;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent-2);
+      background: #edf7f5;
+      padding: 13px 15px;
+      border-radius: 6px;
+      color: #173d39;
+    }
+
+    .warn {
+      border-left-color: var(--warn);
+      background: #fff6e8;
+      color: #593600;
+    }
+
+    footer {
+      color: var(--muted);
+      padding: 18px 24px 36px;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .cols-2,
+      .cols-3,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      header,
+      main {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      nav {
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topline">
+        <div>
+          <h1>Pico 项目面试学习页</h1>
+          <p class="subtitle">把当前文件夹里的本地 coding agent 项目整理成面试复习材料：你可以按架构、运行链路、源码模块、安全设计、可观测性和常见问答来准备求职表达。</p>
+        </div>
+      </div>
+      <div class="badge-row" aria-label="项目标签">
+        <span class="badge">Python 3.10+</span>
+        <span class="badge">CLI Agent</span>
+        <span class="badge">Tool Calling</span>
+        <span class="badge">Local Persistence</span>
+        <span class="badge">Checkpoint / Resume</span>
+        <span class="badge">Provider Adapter</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav>
+      <div class="wrap">
+        <a href="#overview">概览</a>
+        <a href="#flow">运行链路</a>
+        <a href="#modules">模块地图</a>
+        <a href="#highlights">面试亮点</a>
+        <a href="#qa">面试问答</a>
+        <a href="#plan">复习计划</a>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <section id="overview">
+        <h2>项目概览</h2>
+        <div class="grid cols-3">
+          <div class="card">
+            <div class="metric">pico</div>
+            <p>一个运行在终端里的本地 coding agent。它读取当前仓库上下文，让模型按受控协议调用工具，并把过程记录到本地。</p>
+          </div>
+          <div class="card">
+            <div class="metric">6</div>
+            <p>核心工具：列文件、读文件、搜索、执行 shell、写文件、精确 patch，另有受限 delegate 子 agent。</p>
+          </div>
+          <div class="card">
+            <div class="metric">3</div>
+            <p>关键产物：<span class="path">task_state.json</span>、<span class="path">trace.jsonl</span>、<span class="path">report.json</span>。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="flow">
+        <h2>运行链路</h2>
+        <div class="flow">
+          <div class="step"><strong>构建上下文</strong><span>读取工作区、工具签名、记忆、历史和 checkpoint，组装 bounded prompt。</span></div>
+          <div class="step"><strong>请求模型</strong><span>调用 provider client，支持 OpenAI-compatible、Anthropic-compatible、DeepSeek、Ollama 等后端。</span></div>
+          <div class="step"><strong>解析输出</strong><span>把模型返回解析成 <span class="path">&lt;tool&gt;</span> 调用、重试提示或最终答案。</span></div>
+          <div class="step"><strong>执行工具</strong><span>统一经过校验、审批、安全边界、执行器和元数据记录。</span></div>
+          <div class="step"><strong>写入状态</strong><span>更新 task state、session history、memory、trace 事件和 run report。</span></div>
+          <div class="step"><strong>处理恢复</strong><span>当上下文缩减、文件新鲜度变化或 runtime identity 不匹配时创建 checkpoint。</span></div>
+          <div class="step"><strong>循环迭代</strong><span>模型根据工具反馈继续决策，直到达到 final、步数上限或错误停止条件。</span></div>
+          <div class="step"><strong>可审计输出</strong><span>本地 .pico 目录保留每次运行的过程、摘要、状态和脱敏后的环境信息。</span></div>
+        </div>
+      </section>
+
+      <section id="modules">
+        <h2>模块地图</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>文件/目录</th>
+              <th>面试中怎么讲</th>
+              <th>重点源码点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="path">pico/cli.py</span></td>
+              <td>CLI 入口，负责参数解析、provider 构建、agent 创建和交互式 REPL。</td>
+              <td>配置优先级、默认 provider、流式输出开关。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/runtime.py</span></td>
+              <td>运行时门面，串起模型、工作区、工具、会话、记忆、checkpoint 和 trace。</td>
+              <td>Pico 初始化、prompt metadata、工具执行入口、路径逃逸防护。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/agent_loop.py</span></td>
+              <td>核心控制循环，体现 agent 的感知、决策、行动、记录。</td>
+              <td>attempt/tool step 计数、模型解析、stream final、停止条件。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/tools.py</span></td>
+              <td>工具白名单和参数校验层，决定模型能做什么、不能做什么。</td>
+              <td>risky 标记、路径校验、shell 超时、patch 精确匹配。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/context_manager.py</span></td>
+              <td>上下文预算控制，把工作区、记忆、历史、请求有序拼成 prompt。</td>
+              <td>分区渲染、预算缩减、保留当前请求。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/features/memory.py</span></td>
+              <td>工作记忆和长期记忆系统，降低重复读取和跨轮丢上下文。</td>
+              <td>文件摘要、检索候选、durable memory、stale invalidation。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/checkpoint.py</span></td>
+              <td>长任务恢复能力，解决上下文压缩、仓库变化、运行配置变化后的连续性。</td>
+              <td>runtime identity、resume state、next step 推断。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/security.py</span></td>
+              <td>安全和脱敏边界，防止 secrets 被写进 trace/report 或 shell 环境。</td>
+              <td>敏感变量识别、artifact redaction、shell env allowlist。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/providers/clients.py</span></td>
+              <td>模型 provider 适配层，屏蔽不同 API 协议差异。</td>
+              <td>SSE 解析、usage/cache metadata、Responses/Messages/Chat 协议。</td>
+            </tr>
+            <tr>
+              <td><span class="path">pico/evaluation/</span></td>
+              <td>评测和实验体系，用 benchmark、metrics 验证 agent 能力和安全行为。</td>
+              <td>固定任务、恢复指标、安全实验、provider 实验。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="highlights">
+        <h2>面试亮点</h2>
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>1. 不是简单包一层 LLM</h3>
+            <p>可以强调它是一个可审计的 agent harness：模型只负责决策，真正落地动作必须经过工具白名单、参数校验、审批策略和运行记录。</p>
+          </div>
+          <div class="card">
+            <h3>2. 安全边界明确</h3>
+            <p>文件路径被锁在 workspace root 内；shell 环境使用 allowlist；敏感环境变量会在 trace/report 中脱敏；写文件和 shell 是 risky 操作。</p>
+          </div>
+          <div class="card">
+            <h3>3. 可恢复和可观测</h3>
+            <p>每次运行都有 task state、trace、report。checkpoint 记录当前目标、关键文件、下一步和 runtime identity，便于恢复长任务。</p>
+          </div>
+          <div class="card">
+            <h3>4. 工具协议可控</h3>
+            <p>模型输出不是直接执行，而是解析成结构化 tool payload；无效 JSON、空输出、错误协议都会走 retry 分支。</p>
+          </div>
+          <div class="card">
+            <h3>5. Provider 适配解耦</h3>
+            <p>CLI 和 agent loop 不关心底层是 Ollama、OpenAI-compatible 还是 Anthropic-compatible，差异被封装在 clients 里。</p>
+          </div>
+          <div class="card">
+            <h3>6. 测试覆盖有工程味</h3>
+            <p>测试不仅测 happy path，还覆盖路径逃逸、重复工具调用、审批拒绝、上下文预算、恢复状态、脱敏和 provider 请求格式。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="qa">
+        <h2>面试问答卡片</h2>
+        <div class="toolbar" role="tablist" aria-label="问答分类">
+          <button class="active" data-target="qa-arch">架构</button>
+          <button data-target="qa-agent">Agent 循环</button>
+          <button data-target="qa-security">安全</button>
+          <button data-target="qa-testing">测试</button>
+        </div>
+
+        <div id="qa-arch" class="qa-group active">
+          <details open>
+            <summary>这个项目一句话怎么介绍？</summary>
+            <div class="answer">这是一个本地终端 coding agent。它把 LLM 放在一个受控运行时里，通过仓库上下文、工具白名单、状态持久化和可审计 trace，让模型能读代码、改代码、跑命令，同时保留安全边界。</div>
+          </details>
+          <details>
+            <summary>为什么要拆 runtime、agent_loop、tools、context_manager？</summary>
+            <div class="answer">职责分离。runtime 持有系统状态和门面方法；agent_loop 只管控制流；tools 定义能力边界；context_manager 负责 prompt 预算。这样测试更聚焦，也方便替换 provider 或扩展工具。</div>
+          </details>
+          <details>
+            <summary>你会如何画架构图？</summary>
+            <div class="answer">CLI 解析配置后创建 Pico runtime；runtime 持有 workspace、session store、run store、memory、tool executor 和 model client；agent loop 每轮构建 prompt、请求模型、解析协议、执行工具、写入 trace/report。</div>
+          </details>
+        </div>
+
+        <div id="qa-agent" class="qa-group">
+          <details open>
+            <summary>Agent loop 的核心状态机是什么？</summary>
+            <div class="answer">每轮先构建 prompt，然后调用模型，再把输出解析成 tool、final 或 retry。tool 分支会执行工具并记录反馈；final 分支结束任务；retry 分支把格式错误反馈给模型。循环受 max_steps 和 max_attempts 控制。</div>
+          </details>
+          <details>
+            <summary>为什么要有 retry 分支？</summary>
+            <div class="answer">模型输出可能不是合法协议。retry 分支把错误变成可恢复的运行时反馈，避免把格式错误当成用户答案，也避免直接执行不可理解的文本。</div>
+          </details>
+          <details>
+            <summary>为什么 patch_file 要求 old_text 只出现一次？</summary>
+            <div class="answer">这是确定性修改设计。old_text 多次出现时，模型的意图不明确；直接替换可能改错位置。要求唯一命中能让失败原因可解释，也降低误改风险。</div>
+          </details>
+        </div>
+
+        <div id="qa-security" class="qa-group">
+          <details open>
+            <summary>这个项目有哪些安全设计？</summary>
+            <div class="answer">路径解析会拒绝逃出 workspace；risky 工具受审批策略控制；shell 环境只传 allowlist；敏感环境变量会在产物中脱敏；delegate 子 agent 是只读并限制深度。</div>
+          </details>
+          <details>
+            <summary>如何防止模型无限重复调用工具？</summary>
+            <div class="answer">运行时记录历史工具调用，并检测近期重复的同名同参调用；同时有 max_steps 和 max_attempts 两层上限，防止坏循环拖垮任务。</div>
+          </details>
+          <details>
+            <summary>为什么 trace/report 要脱敏？</summary>
+            <div class="answer">agent 会接触环境变量、命令输出和文件内容。运行产物常用于调试和分享，如果不脱敏，API key、token、password 可能被长期保存在本地文件里。</div>
+          </details>
+        </div>
+
+        <div id="qa-testing" class="qa-group">
+          <details open>
+            <summary>你会优先补哪些测试？</summary>
+            <div class="answer">高风险路径优先：路径逃逸、shell 环境、写文件/patch、provider 请求格式、checkpoint 恢复、上下文预算缩减、流式输出协议过滤。</div>
+          </details>
+          <details>
+            <summary>这个项目的测试价值在哪里？</summary>
+            <div class="answer">它把 agent 的不确定性尽量压到模型输出层之外。工具校验、安全策略、状态写入、协议解析和 provider payload 都可以用确定性测试覆盖。</div>
+          </details>
+          <details>
+            <summary>如何验证一次 agent 运行是否可审计？</summary>
+            <div class="answer">检查 .pico/runs 下是否生成 task_state.json、trace.jsonl 和 report.json；trace 应能串起 prompt、model、tool、checkpoint 和 finish 事件；report 应包含最终状态和关键 metadata。</div>
+          </details>
+        </div>
+      </section>
+
+      <section id="plan">
+        <h2>求职复习计划</h2>
+        <div class="grid cols-2">
+          <div class="card checklist">
+            <h3>源码阅读顺序</h3>
+            <label><input type="checkbox"> 先读 <span class="path">pyproject.toml</span> 和 README，明确包入口和项目目标。</label>
+            <label><input type="checkbox"> 读 <span class="path">pico/cli.py</span>，弄清配置、参数和 agent 创建过程。</label>
+            <label><input type="checkbox"> 读 <span class="path">pico/runtime.py</span>，整理 Pico 对象持有哪些状态。</label>
+            <label><input type="checkbox"> 读 <span class="path">pico/agent_loop.py</span>，画出 tool/final/retry 状态机。</label>
+            <label><input type="checkbox"> 读 <span class="path">pico/tools.py</span> 和 <span class="path">pico/security.py</span>，准备安全边界问题。</label>
+            <label><input type="checkbox"> 最后读 tests，把每类能力和对应测试连起来。</label>
+          </div>
+          <div class="card checklist">
+            <h3>面试表达清单</h3>
+            <label><input type="checkbox"> 能用 60 秒介绍项目定位、使用场景和技术栈。</label>
+            <label><input type="checkbox"> 能讲清一次请求从 CLI 到 final answer 的全过程。</label>
+            <label><input type="checkbox"> 能解释工具调用为什么要白名单、校验和审批。</label>
+            <label><input type="checkbox"> 能说明 checkpoint、memory、trace/report 各解决什么问题。</label>
+            <label><input type="checkbox"> 能举一个安全 bug 风险，并说明项目里如何防止。</label>
+            <label><input type="checkbox"> 能说出如果继续迭代，最想改进的 2 个方向。</label>
+          </div>
+        </div>
+        <div class="note" style="margin-top:14px">
+          推荐讲法：把 Pico 定位成“可控、可恢复、可审计的本地 coding agent harness”，不要只说“调用大模型写代码”。面试官更关心你如何处理边界、失败、状态和工程化验证。
+        </div>
+        <div class="note warn" style="margin-top:10px">
+          注意：当前文件夹里的 README 和部分源码注释在终端读取时出现编码显示异常，但项目结构、函数名、测试名和英文架构文档足以还原核心设计。
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    本页为本地学习材料，来源于当前 pico-main 文件夹结构与核心源码扫描。
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-target]");
+    const groups = document.querySelectorAll(".qa-group");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.classList.remove("active"));
+        groups.forEach((group) => group.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.target).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

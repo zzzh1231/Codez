@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pico 原理可视化学习图谱</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --ink: #17212b;
+      --muted: #5f6d7d;
+      --panel: #ffffff;
+      --line: #d8e0e8;
+      --blue: #176b87;
+      --green: #1f7a5c;
+      --orange: #b35b00;
+      --red: #a33838;
+      --soft-blue: #e8f4f8;
+      --soft-green: #e9f6f0;
+      --soft-orange: #fff2df;
+      --soft-red: #faeaea;
+      --code: #edf2f5;
+      --shadow: 0 8px 24px rgba(22, 34, 48, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      background: #102d3a;
+      color: #fff;
+      padding: 30px 20px;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 880px;
+      margin: 0;
+      color: #dcecf1;
+      font-size: 17px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef7fa;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(244, 246, 248, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    nav .wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 20px;
+    }
+
+    nav a {
+      flex: 0 0 auto;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    main {
+      padding: 22px 20px 38px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 25px;
+    }
+
+    h3 {
+      margin: 0 0 7px;
+      font-size: 17px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .code {
+      font-family: Consolas, "SFMono-Regular", monospace;
+      background: var(--code);
+      border: 1px solid #d5e0e7;
+      border-radius: 6px;
+      padding: 2px 6px;
+      color: #18323c;
+      word-break: break-all;
+    }
+
+    .big-map {
+      display: grid;
+      grid-template-columns: 1fr 54px 1fr 54px 1fr;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .lane {
+      min-height: 178px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      position: relative;
+    }
+
+    .lane.blue {
+      border-color: #98c5d5;
+      background: var(--soft-blue);
+    }
+
+    .lane.green {
+      border-color: #9ed3bd;
+      background: var(--soft-green);
+    }
+
+    .lane.orange {
+      border-color: #e4bf8a;
+      background: var(--soft-orange);
+    }
+
+    .lane-title {
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .lane ul,
+    .mini-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-size: 38px;
+      font-weight: 800;
+    }
+
+    .timeline {
+      counter-reset: chain;
+      display: grid;
+      gap: 10px;
+    }
+
+    .chain-row {
+      display: grid;
+      grid-template-columns: 44px 240px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .num {
+      counter-increment: chain;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      align-self: center;
+    }
+
+    .num::before {
+      content: counter(chain);
+    }
+
+    .stage,
+    .detail {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+    }
+
+    .stage {
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+    }
+
+    .detail {
+      color: var(--muted);
+    }
+
+    .decision {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .decision .branch {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 14px;
+      min-height: 160px;
+      position: relative;
+    }
+
+    .branch::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 22px;
+      width: 18px;
+      height: 18px;
+      transform: rotate(45deg);
+      background: inherit;
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+    }
+
+    .branch.tool {
+      background: var(--soft-blue);
+      border-color: #98c5d5;
+    }
+
+    .branch.final {
+      background: var(--soft-green);
+      border-color: #9ed3bd;
+    }
+
+    .branch.retry {
+      background: var(--soft-orange);
+      border-color: #e4bf8a;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .pipe-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      min-height: 126px;
+    }
+
+    .pipe-box strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--blue);
+    }
+
+    .artifact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .artifact {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .artifact .file {
+      display: block;
+      margin-bottom: 8px;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .security-ring {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ring {
+      border: 2px dashed #9bb4c3;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .ring h3 {
+      color: var(--red);
+    }
+
+    .callout {
+      border-left: 4px solid var(--green);
+      background: var(--soft-green);
+      padding: 14px 16px;
+      border-radius: 6px;
+    }
+
+    .callout.warn {
+      border-left-color: var(--orange);
+      background: var(--soft-orange);
+    }
+
+    details {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    details + details {
+      margin-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .answer {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .big-map,
+      .chain-row,
+      .decision,
+      .pipeline,
+      .artifact-grid,
+      .security-ring,
+      .cols-2,
+      .cols-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        transform: rotate(90deg);
+        min-height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Pico 原理可视化学习图谱</h1>
+      <p class="lead">这页把当前项目拆成“输入、上下文、模型决策、工具执行、安全护栏、状态沉淀、恢复机制”七个部分。你可以把它当成一张从用户请求到最终答案的完整链路图。</p>
+      <div class="legend">
+        <span class="chip"><span class="dot" style="color:#86c4d8"></span>上下文/模型</span>
+        <span class="chip"><span class="dot" style="color:#8fd2b5"></span>状态/记忆</span>
+        <span class="chip"><span class="dot" style="color:#e5b16f"></span>工具/执行</span>
+        <span class="chip"><span class="dot" style="color:#d68484"></span>安全/失败处理</span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="wrap">
+      <a href="#map">总览图</a>
+      <a href="#chain">完整链路</a>
+      <a href="#prompt">Prompt 如何生成</a>
+      <a href="#decision">模型输出三分支</a>
+      <a href="#tools">工具执行管道</a>
+      <a href="#state">状态产物</a>
+      <a href="#safety">安全护栏</a>
+      <a href="#memory">记忆与恢复</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="wrap">
+      <section id="map">
+        <h2>一张图看懂 Pico</h2>
+        <div class="big-map">
+          <div class="lane blue">
+            <div class="lane-title">用户和 CLI</div>
+            <ul>
+              <li><span class="code">pico "任务"</span></li>
+              <li><span class="code">uv run pico</span> 进入 REPL</li>
+              <li>加载 <span class="code">.env</span> 和命令行参数</li>
+            </ul>
+          </div>
+          <div class="arrow">→</div>
+          <div class="lane green">
+            <div class="lane-title">Pico Runtime</div>
+            <ul>
+              <li>持有 workspace、session、memory</li>
+              <li>构建 prompt 和工具签名</li>
+              <li>统一执行工具和写 trace</li>
+            </ul>
+          </div>
+          <div class="arrow">→</div>
+          <div class="lane orange">
+            <div class="lane-title">模型和工具世界</div>
+            <ul>
+              <li>模型返回 tool/final/retry</li>
+              <li>工具读写文件、搜索、跑命令</li>
+              <li>运行产物落到 <span class="code">.pico/</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="chain">
+        <h2>一次请求的完整链路</h2>
+        <div class="timeline">
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">CLI 创建运行时</div>
+            <div class="detail"><span class="code">pico/cli.py</span> 解析 provider、model、cwd、approval、stream 等参数，然后创建 <span class="code">Pico</span> 对象。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">Runtime 装配依赖</div>
+            <div class="detail"><span class="code">pico/runtime.py</span> 把 model client、workspace、session store、run store、memory、tool executor 组装起来。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">记录用户请求</div>
+            <div class="detail"><span class="code">AgentLoop.run()</span> 把用户消息写进 session history，并把当前任务摘要写进 memory。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">创建 run 目录</div>
+            <div class="detail">生成 <span class="code">run_id</span> 和 <span class="code">task_id</span>，在 <span class="code">.pico/runs/</span> 下开始记录本次运行。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">构建 Prompt</div>
+            <div class="detail"><span class="code">ContextManager</span> 汇总工具说明、仓库信息、记忆、历史、checkpoint 和当前请求，并做预算控制。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">调用模型</div>
+            <div class="detail"><span class="code">providers/clients.py</span> 适配不同后端协议，让上层只看到统一的 <span class="code">complete()</span>。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">解析模型响应</div>
+            <div class="detail">响应被解析成三类：工具调用、最终答案、格式错误重试。模型文本不会绕过解析直接执行。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">工具执行和记录</div>
+            <div class="detail">工具调用经过白名单、参数校验、审批、安全环境、执行器，再写入 history、task state、trace 和 memory。</div>
+          </div>
+          <div class="chain-row">
+            <div class="num"></div>
+            <div class="stage">结束或继续</div>
+            <div class="detail">如果得到 final 就生成报告；如果工具返回结果，就带着反馈进入下一轮，直到达到停止条件。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="prompt">
+        <h2>Prompt 是怎样拼出来的</h2>
+        <div class="pipeline">
+          <div class="pipe-box">
+            <strong>Prefix</strong>
+            <p class="muted">项目规则、工具协议、工具签名。由 <span class="code">prompt_prefix.py</span> 生成，并用 hash 做缓存依据。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>Workspace</strong>
+            <p class="muted">当前仓库文件、文档、基础事实。由 <span class="code">WorkspaceContext</span> 构建。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>Memory</strong>
+            <p class="muted">任务摘要、最近文件、文件摘要、长期记忆和相关检索结果。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>History</strong>
+            <p class="muted">用户消息、工具调用和工具返回。旧内容会被压缩，最近内容保留更多细节。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>Request</strong>
+            <p class="muted">当前用户请求必须保留。预算不足时优先压缩旧历史和可替代上下文。</p>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:12px">
+          形象理解：Pico 每轮都在给模型准备一份“任务包”。任务包里有规则、地图、笔记、聊天记录和本轮目标。模型只能根据这份任务包决定下一步。
+        </div>
+      </section>
+
+      <section id="decision">
+        <h2>模型输出只有三条路</h2>
+        <div class="decision">
+          <div class="branch tool">
+            <h3>路 A：调用工具</h3>
+            <p class="muted">模型返回 <span class="code">&lt;tool&gt;</span>。Pico 解析 JSON 或 XML 风格工具调用，然后进入工具执行管道。</p>
+            <ul class="mini-list">
+              <li>读文件</li>
+              <li>搜索</li>
+              <li>跑 shell</li>
+              <li>写文件或 patch</li>
+            </ul>
+          </div>
+          <div class="branch final">
+            <h3>路 B：最终答案</h3>
+            <p class="muted">模型返回 <span class="code">&lt;final&gt;</span> 或普通文本。Pico 记录 final answer，写 report，结束本次 run。</p>
+          </div>
+          <div class="branch retry">
+            <h3>路 C：要求重试</h3>
+            <p class="muted">模型输出空内容、坏 JSON、缺少工具名或协议不完整时，Pico 把错误转成 retry notice，让模型按协议重新回答。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="tools">
+        <h2>工具执行管道</h2>
+        <div class="pipeline">
+          <div class="pipe-box">
+            <strong>1. 工具白名单</strong>
+            <p class="muted"><span class="code">tools.py</span> 显式注册可用工具。模型不能临时发明新工具。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>2. 参数校验</strong>
+            <p class="muted">检查路径、行号、timeout、old_text 唯一性、delegate 深度等。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>3. 风险审批</strong>
+            <p class="muted">shell、写文件、patch 属于 risky，根据 approval policy 决定是否执行。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>4. 受控执行</strong>
+            <p class="muted">shell 使用受限环境变量；文件路径必须留在 workspace root 下面。</p>
+          </div>
+          <div class="pipe-box">
+            <strong>5. 结果沉淀</strong>
+            <p class="muted">结果写入 history、trace、task_state，并按需更新 memory。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="state">
+        <h2>运行结束后留下什么</h2>
+        <div class="artifact-grid">
+          <div class="artifact">
+            <span class="file">task_state.json</span>
+            <p class="muted">记录本次任务的状态：尝试次数、工具步骤、stop reason、final answer、checkpoint 引用。</p>
+          </div>
+          <div class="artifact">
+            <span class="file">trace.jsonl</span>
+            <p class="muted">按时间线记录事件：run_started、prompt_built、model_requested、model_parsed、tool、checkpoint、finish。</p>
+          </div>
+          <div class="artifact">
+            <span class="file">report.json</span>
+            <p class="muted">面向复盘的汇总：最终结果、prompt metadata、记忆变化、脱敏环境信息和执行摘要。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <h2>安全护栏在哪里</h2>
+        <div class="security-ring">
+          <div class="ring">
+            <h3>外层：限制模型能表达什么动作</h3>
+            <ul class="mini-list">
+              <li>只接受已注册工具名</li>
+              <li>输出必须符合 tool/final 协议</li>
+              <li>无效协议进入 retry，不执行</li>
+              <li>重复工具调用会被识别</li>
+            </ul>
+          </div>
+          <div class="ring">
+            <h3>内层：限制动作能影响哪里</h3>
+            <ul class="mini-list">
+              <li>路径必须在当前工作区内</li>
+              <li>shell timeout 限制在 1 到 120 秒</li>
+              <li>shell 环境变量使用 allowlist</li>
+              <li>trace/report 对 secrets 脱敏</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warn" style="margin-top:12px">
+          学习重点：Agent 安全不是一句“相信模型”。Pico 的做法是让模型只能提出意图，真正执行前由运行时逐层检查。
+        </div>
+      </section>
+
+      <section id="memory">
+        <h2>记忆与恢复机制</h2>
+        <div class="grid cols-2">
+          <div class="card">
+            <h3>Memory 解决什么</h3>
+            <p class="muted">工具读到的关键文件会生成摘要；最近访问文件会被记录；用户显式要求保存的稳定事实可以进入 durable memory。这样下一轮 prompt 不必重复塞入所有原始输出。</p>
+          </div>
+          <div class="card">
+            <h3>Checkpoint 解决什么</h3>
+            <p class="muted">当上下文被压缩、文件摘要过期、workspace 或 runtime identity 不匹配时，Pico 创建 checkpoint，记录当前目标、关键状态和下一步，方便恢复长任务。</p>
+          </div>
+        </div>
+        <details style="margin-top:12px" open>
+          <summary>用一句比喻理解</summary>
+          <div class="answer">Memory 像随手笔记，帮助下一轮少翻旧材料；checkpoint 像任务交接单，确保中断或环境变化后还能知道“做到哪了、下一步该干什么”。</div>
+        </details>
+      </section>
+
+      <section>
+        <h2>复习顺序建议</h2>
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>第一遍：看链路</h3>
+            <p class="muted">只记住：CLI 创建 runtime，runtime 创建 prompt，模型输出三分支，工具执行后写状态。</p>
+          </div>
+          <div class="card">
+            <h3>第二遍：看边界</h3>
+            <p class="muted">重点理解工具白名单、路径限制、审批策略、shell 环境和脱敏。</p>
+          </div>
+          <div class="card">
+            <h3>第三遍：看工程化</h3>
+            <p class="muted">把 tests、evaluation、trace/report、checkpoint 串起来，讲清这个 agent 如何被验证和复盘。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
